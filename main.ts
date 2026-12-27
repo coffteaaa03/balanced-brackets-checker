@@ -14,6 +14,13 @@
 // on the same line, closing in reverse order of opening: a stack of
 // the open brackets, reset at each LF. No recursion, so nests of
 // 10,800 (or far deeper) are fine. One pass, O(n) time.
+//
+// Invariant at any byte: the stack holds exactly the openers of the
+// current line that no matching closer has closed yet, innermost on
+// top, and `balanced` is false only after a closer with nothing to
+// match or a closer of the wrong kind. Once false it stays false
+// until the LF, so the rest of a doomed line is skipped in O(1)
+// per byte and cannot resurrect the line.
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -62,7 +69,9 @@ for (let i = 0; i < data.length; i++) {
 
 // The brief promises a trailing LF, so normally nothing is pending.
 // If a file ever ended without one, its last partial line still
-// gets its answer; an empty file gets an empty answer file.
+// gets its answer; an empty file gets an empty answer file. The
+// output is one joined string written once, byte-exact: lowercase
+// true/false, LF after every answer, nothing on stdout.
 if (lineHasBytes) {
   answers.push(balanced && stack.length === 0 ? "true\n" : "false\n");
 }

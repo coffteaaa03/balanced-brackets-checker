@@ -38,4 +38,6 @@ on the same line, closing in reverse order of opening. The
 program keeps a stack of the open brackets, reset at each LF:
 no recursion, so nests 10,800 deep are fine, and one O(n) pass
 handles 500,000 lines and a 12,000,000-byte file well inside the
-time caps.
+time caps. A closer with nothing to match, or of the wrong kind,
+dooms its line at once: the rest of that line is skipped and the
+answer stays false until the LF resets the stack.
